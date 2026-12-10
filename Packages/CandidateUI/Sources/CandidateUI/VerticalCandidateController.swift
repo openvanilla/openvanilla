@@ -344,6 +344,23 @@ public class VerticalCandidateController: CandidateController {
         tableView.reloadData()
         layoutCandidateView()
         tableView.buildChildren()
+
+        // Reset the scroll state so that a reloaded list always begins at
+        // the top. Without this, the scroll position of a longer, previous
+        // candidate list can leak into the new list's initial display (for
+        // example, when the user paged down in the previous composition and
+        // then selected one of its candidates), and a pending scroll-timer
+        // from a scroll that never completed can re-assert that stale
+        // position after the selection has already been reset to the first
+        // candidate.
+        scrollTimer?.invalidate()
+        scrollTimer = nil
+        let topLeft = NSPoint(x: 0, y: 0)
+        if scrollView.contentView.bounds.origin != topLeft {
+            scrollView.contentView.scroll(to: topLeft)
+            scrollView.reflectScrolledClipView(scrollView.contentView)
+        }
+
         if delegate?.candidateCountForController(self) ?? 0 > 0 {
             selectedCandidateIndex = 0
         }

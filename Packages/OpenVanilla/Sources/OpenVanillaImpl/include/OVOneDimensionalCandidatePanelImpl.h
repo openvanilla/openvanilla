@@ -39,6 +39,39 @@ extern NSString *const OVOneDimensionalCandidatePanelImplSelectedCandidateString
 
 namespace OpenVanilla {
 
+    // A candidate list that remembers when its contents have been replaced
+    // wholesale (e.g. when an input method composes a new reading). The
+    // panel uses this to avoid restoring a highlighted index that belonged
+    // to a previous candidate list, which may cause a new candidate panel
+    // to open on the page the *previous* list happened to be on.
+    class OVTrackedCandidateListImpl : public OVCandidateListImpl {
+    public:
+        OVTrackedCandidateListImpl() : m_candidateListReplaced(false) {}
+
+        bool candidateListReplaced() const { return m_candidateListReplaced; }
+        void acknowledgeCandidateListReplacement() { m_candidateListReplaced = false; }
+
+        virtual void clear() {
+            OVCandidateListImpl::clear();
+            m_candidateListReplaced = true;
+        }
+        virtual void setCandidates(const vector<string>& candidates) {
+            OVCandidateListImpl::setCandidates(candidates);
+            m_candidateListReplaced = true;
+        }
+        virtual void addCandidate(const string& candidate) {
+            OVCandidateListImpl::addCandidate(candidate);
+            m_candidateListReplaced = true;
+        }
+        virtual void addCandidates(const vector<string>& candidates) {
+            OVCandidateListImpl::addCandidates(candidates);
+            m_candidateListReplaced = true;
+        }
+
+    protected:
+        bool m_candidateListReplaced;
+    };
+
     class OVOneDimensionalCandidatePanelImpl : public OVOneDimensionalCandidatePanel {
     public:
         OVOneDimensionalCandidatePanelImpl(Class panelClass, OVLoaderService* loaderService);
@@ -108,7 +141,7 @@ namespace OpenVanilla {
         virtual void setCandidateKeysAndLabels(const vector<pair<OVKey, string>>& keyLabelPairs);
 
     protected:
-        OVCandidateListImpl m_candidateList;
+        OVTrackedCandidateListImpl m_candidateList;
         bool m_inControl;
         bool m_visible;
         VTCandidateController *m_candidateController;

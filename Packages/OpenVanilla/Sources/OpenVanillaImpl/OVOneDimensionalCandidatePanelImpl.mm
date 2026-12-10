@@ -177,6 +177,17 @@ void OVOneDimensionalCandidatePanelImpl::show()
 
 void OVOneDimensionalCandidatePanelImpl::updateDisplay()
 {
+    if (m_candidateList.candidateListReplaced()) {
+        // The candidate list has just been replaced with a new one (e.g. a
+        // new composition is being shown). Any previously highlighted index
+        // refers to the *old* list, and restoring it can make the new panel
+        // open on a page from the previous list's session, so instead simply
+        // reload the data, which resets the panel to the first candidate.
+        m_candidateList.acknowledgeCandidateListReplacement();
+        [m_candidateController reloadData];
+        return;
+    }
+
     NSUInteger selectedIndex = m_candidateController.selectedCandidateIndex;
     [m_candidateController reloadData];
     m_candidateController.selectedCandidateIndex = selectedIndex;
