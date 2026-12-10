@@ -1,12 +1,6 @@
 import XCTest
-@testable import OpenVanilla
 
-final class OpenVanillaTests: XCTestCase {
-    func testExample() throws {
-        // XCTest Documentation
-        // https://developer.apple.com/documentation/xctest
-
-        // Defining Test Cases and Test Methods
-        // https://developer.apple.com/documentation/xctest/defining_test_cases_and_test_methods
-    }
-}
+// The package's C++/ObjC++ targets cannot be imported directly from Swift.
+// Panel-specific tests drive them through PanelTestSupport's Objective-C
+// API (see CandidatePanelPageResetTests.swift).
+final class OpenVanillaPlaceholderTests: XCTestCase {}

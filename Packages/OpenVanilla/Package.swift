@@ -82,6 +82,17 @@ let package = Package(
         .target(
             name: "OVAFAssociatedPhrases",
             dependencies: ["OpenVanilla"]),
+        .target(
+            name: "PanelTestSupport",
+            dependencies: ["OpenVanilla", "OpenVanillaImpl", "LoaderService", "CandidateUI", "OVIMTableBased"],
+            path: "Tests/PanelTestSupport",
+            publicHeadersPath: "include",
+            cxxSettings: [
+                .unsafeFlags(["-fcxx-modules", "-fmodules"]),
+            ]),
+        .testTarget(
+            name: "OpenVanillaTests",
+            dependencies: ["OpenVanilla", "PanelTestSupport"]),
     ],
     cxxLanguageStandard: CXXLanguageStandard.cxx11
 )
